@@ -77,7 +77,7 @@
   <main class="main">
     <header class="topbar">
       <div><div class="eyebrow">TON ESPACE, TON RYTHME</div><h1>Bonjour ! ☀️</h1><p class="muted" id="subtitle">Organise ta semaine sereinement.</p></div>
-      <div class="actions"><button class="iconbtn" id="themeBtn" title="Changer le thème">◐</button><button class="secondary" id="catBtn">Catégories</button><button class="primary" id="addBtn">＋ Nouvelle activité</button></div>
+      <div class="actions"><button class="iconbtn" id="themeBtn" type="button" title="Changer le thème" aria-label="Changer le thème clair ou sombre">◐</button><button class="secondary" id="catBtn">Catégories</button><button class="primary" id="addBtn">＋ Nouvelle activité</button></div>
     </header>
     <section class="stats">
       <article class="stat"><span class="staticon">▦</span><div><div class="statlabel">Activités prévues</div><strong id="total">0</strong></div></article>
@@ -85,7 +85,7 @@
       <article class="stat"><span class="staticon">◷</span><div><div class="statlabel">Temps planifié</div><strong id="hours">0 h</strong></div></article>
     </section>
     <section class="planner">
-      <div class="plannerhead"><div><div class="eyebrow">VUE HEBDOMADAIRE</div><h2 id="weekTitle">Cette semaine</h2></div><div class="weekcontrols"><button class="iconbtn" id="prev">‹</button><button class="todaybtn" id="today">Aujourd'hui</button><button class="iconbtn" id="next">›</button></div></div>
+      <div class="plannerhead"><div><div class="eyebrow">VUE HEBDOMADAIRE</div><h2 id="weekTitle">Cette semaine</h2></div><div class="weekcontrols"><button class="iconbtn" id="prev" type="button" aria-label="Semaine précédente" title="Semaine précédente">‹</button><button class="todaybtn" id="today">Aujourd'hui</button><button class="iconbtn" id="next" type="button" aria-label="Semaine suivante" title="Semaine suivante">›</button></div></div>
       <div class="grid" id="weekGrid"></div><div class="empty" id="empty">Aucune activité cette semaine. Ajoute ton premier créneau.</div>
     </section>
     <section class="planner feature-panel" aria-labelledby="alarmHeading">
@@ -154,22 +154,23 @@ function render(){
  el('subtitle').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  el('categoryList').innerHTML=S.categories.map(c=>`<div class="catline"><i class="dot" style="background:${safe(c.color)}"></i>${safe(c.name)}</div>`).join('');
  el('category').innerHTML=S.categories.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join('');
- let markup='',minsTotal=0,doneCount=0;
+ let markup='',minsTotal=0,doneCount=0,weekCount=0;
  for(let i=0;i<7;i++){let d=addDays(S.start,i),key=iso(d),items=S.activities.filter(a=>String(a.date).slice(0,10)===key);
  markup+=`<div class="day ${key===iso(new Date())?'today':''}"><div class="dayhead"><div class="dayname">${d.toLocaleDateString('fr-FR',{weekday:'short'})}</div><div class="daynum">${d.getDate()}</div></div>`;
- items.forEach(a=>{let cat=S.categories.find(c=>c.id===a.category),color=cat?.color||'#7867e8';let duration=(+a.endTime.slice(0,2)*60 + +a.endTime.slice(3,5))-(+a.startTime.slice(0,2)*60 + +a.startTime.slice(3,5));minsTotal+=duration;if(a.status==='done')doneCount++;
- markup+=`<div class="event ${a.status==='done'?'done':''}" style="border-left-color:${safe(color)}" data-id="${safe(a.id)}"><div class="eventtime">${safe(a.startTime)} – ${safe(a.endTime)}</div><div class="eventtitle">${safe(a.title)}</div><div class="eventcat">${safe(cat?.name||'Autre')}</div></div>`});
+ weekCount+=items.length;items.forEach(a=>{let cat=S.categories.find(c=>c.id===a.category),color=cat?.color||'#7867e8';let duration=(+a.endTime.slice(0,2)*60 + +a.endTime.slice(3,5))-(+a.startTime.slice(0,2)*60 + +a.startTime.slice(3,5));minsTotal+=duration;if(a.status==='done')doneCount++;
+ markup+=`<button type="button" class="event ${a.status==='done'?'done':''}" style="border-left-color:${safe(color)}" data-id="${safe(a.id)}" aria-label="Modifier ${safe(a.title)}, de ${safe(a.startTime)} à ${safe(a.endTime)}"><span class="eventtime">${safe(a.startTime)} – ${safe(a.endTime)}</span><span class="eventtitle">${safe(a.title)}</span><span class="eventcat">${safe(cat?.name||'Autre')}</span></button>`});
  markup+='</div>'}
  el('weekGrid').innerHTML=markup;el('weekGrid').querySelectorAll('.event').forEach(x=>x.addEventListener('click',()=>manage(x.dataset.id)));
- el('empty').style.display=S.activities.length?'none':'block';el('total').textContent=S.activities.length;el('done').textContent=doneCount;el('hours').textContent=(minsTotal/60).toFixed(1).replace('.',',')+' h';
+ el('empty').style.display=weekCount?'none':'block';el('total').textContent=S.activities.length;el('done').textContent=doneCount;el('hours').textContent=(minsTotal/60).toFixed(1).replace('.',',')+' h';
 }
-function openForm(a){el('form').reset();el('error').textContent='';el('id').value=a?.id||'';el('formTitle').textContent=a?'Modifier l’activité':'Nouvelle activité';el('title').value=a?.title||'';el('date').value=a?.date||iso(new Date());el('start').value=a?.startTime||'09:00';el('end').value=a?.endTime||'10:00';el('category').value=a?.category||S.categories[0]?.id||'';el('reminder').value=String(a?.reminderMinutes||0);el('description').value=a?.description||'';el('status').value=a?.status||'planned';el('remove').classList.toggle('hidden',!a);el('backdrop').classList.remove('hidden')}
+function openForm(a){el('form').reset();el('error').textContent='';el('id').value=a?.id||'';el('formTitle').textContent=a?'Modifier l’activité':'Nouvelle activité';el('title').value=a?.title||'';el('date').value=a?.date||iso(new Date());el('start').value=a?.startTime||'09:00';el('end').value=a?.endTime||'10:00';el('category').value=a?.category||S.categories[0]?.id||'';el('reminder').value=String(a?.reminderMinutes||0);el('description').value=a?.description||'';el('status').value=a?.status||'planned';el('remove').classList.toggle('hidden',!a);el('backdrop').classList.remove('hidden');setTimeout(()=>el('title').focus(),50)}
 function closeForm(){el('backdrop').classList.add('hidden')}
 function manage(id){const a=S.activities.find(x=>String(x.id)===String(id));if(a)openForm(a)}
 function call(fn,arg,msg,done){const buttons=document.querySelectorAll('.modal button');const busy=v=>buttons.forEach(b=>b.disabled=v);busy(true);google.script.run.withSuccessHandler(()=>{busy(false);done();notify(msg);load()}).withFailureHandler(e=>{busy(false);notify(e.message||String(e))})[fn](arg)}
 el('remove').addEventListener('click',()=>{if(confirm('Supprimer cette activité ?'))call('deleteActivity',el('id').value,'Activité supprimée',closeForm)});
 function pickCat(){const c=S.categories.find(c=>c.id===el('catId').value);el('catName').value=c?.name||'';el('catColor').value=c?.color||'#7867e8';el('catDelete').classList.toggle('hidden',!c)}
 const closeCat=()=>el('catBackdrop').classList.add('hidden');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('backdrop').classList.contains('hidden'))closeForm();if(!el('catBackdrop').classList.contains('hidden'))closeCat()}});
 el('catBtn').addEventListener('click',()=>{el('catId').innerHTML='<option value="">＋ Nouvelle catégorie</option>'+S.categories.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join('');pickCat();el('catBackdrop').classList.remove('hidden')});
 el('catId').addEventListener('change',pickCat);el('catClose').addEventListener('click',closeCat);
 el('catForm').addEventListener('submit',e=>{e.preventDefault();call('saveCategory',{id:el('catId').value,name:el('catName').value,color:el('catColor').value},'Catégorie enregistrée',closeCat)});
