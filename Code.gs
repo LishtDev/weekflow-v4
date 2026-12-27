@@ -78,8 +78,7 @@ function deleteChapter(id) {
 
 /** À exécuter une seule fois après avoir lié le script au Google Sheets. */
 function setupWeekFlow() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) throw new Error("Associe ce projet Apps Script à un Google Sheets.");
+  const ss = getSpreadsheet_();
 
   Object.keys(WF_HEADERS).forEach(name => {
     let sh = ss.getSheetByName(name);
@@ -120,7 +119,7 @@ function getWeekData(weekStartIso) {
   const end = new Date(start);
   end.setDate(end.getDate() + 7);
 
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   const activities = readObjects_(ss.getSheetByName("Activities"), WF_HEADERS.Activities)
     .filter(a => {
       const d = parseIsoDate_(String(a.date).slice(0, 10));
@@ -140,7 +139,7 @@ function withLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const out = fn(SpreadsheetApp.getActiveSpreadsheet());
+    const out = fn(getSpreadsheet_());
     SpreadsheetApp.flush();
     return out;
   } finally {
@@ -225,12 +224,30 @@ function deleteCategory(id) {
 }
 
 function ensureSheets_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
+  const missing = Object.keys(WF_HEADERS).some(name => !ss.getSheetByName(name));
+  if (missing) setupWeekFlow();
+  const initialized = getSpreadsheet_();
   Object.keys(WF_HEADERS).forEach(name => {
-    if (!ss.getSheetByName(name)) {
+    if (!initialized.getSheetByName(name)) {
       throw new Error("Feuille manquante : " + name + ". Exécute setupWeekFlow() dans Apps Script.");
     }
   });
+}
+
+function getSpreadsheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const existingId = props.getProperty("WF_SPREADSHEET_ID");
+  if (existingId) {
+    try {
+      return SpreadsheetApp.openById(existingId);
+    } catch (err) {
+      props.deleteProperty("WF_SPREADSHEET_ID");
+    }
+  }
+  const ss = SpreadsheetApp.create("WeekFlow Data");
+  props.setProperty("WF_SPREADSHEET_ID", ss.getId());
+  return ss;
 }
 
 function readObjects_(sheet, headers) {
@@ -238,7 +255,7 @@ function readObjects_(sheet, headers) {
   const data = range.getValues();
   if (data.length < 2) return [];
   const shown = range.getDisplayValues();
-  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  const tz = getSpreadsheet_().getSpreadsheetTimeZone();
   return data.map((row, r) => {
     const obj = {};
     headers.forEach((h, i) => {

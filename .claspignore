@@ -1,0 +1,8 @@
+.git/
+.gitignore
+.github/
+README.md
+index.html
+weekflow-v4/**
+token
+weekflow-v4.zip
