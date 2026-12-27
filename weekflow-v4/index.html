@@ -1,5 +1,199 @@
-<!doctype html>
-<meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=weekflow-v4/">
-<title>WeekFlow</title>
-<p><a href="weekflow-v4/">Ouvrir WeekFlow</a></p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#10111b"><meta name="color-scheme" content="light dark">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WeekFlow</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap');
+:root{color-scheme:light;--bg:#f7f7fb;--surface:#fff;--surface2:#f1eff8;--text:#252238;--muted:#858397;--line:#e9e7f0;--field:#858397;--accent:#7867e8;--on:#fff;--accentSoft:#eeeaff;--danger:#d34b5b;--shadow:0 12px 34px rgba(42,35,80,.06);--head:'Bricolage Grotesque',system-ui,sans-serif}
+body.dark{color-scheme:dark;--bg:#171625;--surface:#211f32;--surface2:#302d45;--text:#f3f1fc;--muted:#aaa6bd;--line:#37334c;--field:#77728f;--accent:#a092ff;--on:#171625;--accentSoft:#342f52;--danger:#ff929c;--shadow:0 12px 34px rgba(0,0,0,.15)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,p{margin:0}h1,h2,.brand,.stat strong,.daynum,#clock{font-family:var(--head);letter-spacing:-.02em}h1{font-size:30px;line-height:1.15}h2{font-size:20px}.muted{color:var(--muted);font-size:13px}.eyebrow,.side-label{display:none}
+.hidden{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button,input[type=file]::file-selector-button{cursor:pointer;border:1px solid transparent;border-radius:10px;min-height:40px;padding:8px 14px;font-weight:600;background:var(--surface2);color:var(--text);transition:transform .12s,filter .15s,background .15s}
+button:hover{filter:brightness(.96)}body.dark button:hover{filter:brightness(1.18)}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:wait}
+.primary{background:var(--accent);color:var(--on)}#remove,#catDelete,[data-action*=delete],.danger{color:var(--danger);background:transparent;border-color:currentColor}
+.iconbtn{width:40px;padding:0;font-size:20px}
+input,select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--field);border-radius:10px;background:var(--surface)}
+input:hover,select:hover,textarea:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}input:disabled,select:disabled,textarea:disabled{opacity:.5}
+input:user-invalid,textarea:user-invalid,[aria-invalid=true]{border-color:var(--danger)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+input[type=color]{padding:4px;height:44px}progress{width:100%;accent-color:var(--accent)}textarea{resize:vertical}
+.sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px}.brand{width:100%;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.brandmark{width:32px;height:32px;display:grid;place-items:center;border-radius:10px 16px;background:var(--accent);color:var(--on)}
+.nav{display:flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}.nav:hover,.nav[aria-current]{background:var(--accentSoft);color:var(--text)}
+.catbox,.sidebottom{display:none}.catlist{display:grid;gap:10px;padding:0 12px}.catline{display:flex;align-items:center;gap:9px;font-size:13px}.dot{width:9px;height:9px;border-radius:3px}
+.main{min-width:0;max-width:1440px;margin:auto;padding:14px 12px}
+.topbar,.plannerhead,.actions,.weekcontrols{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.topbar{margin-bottom:18px}#subtitle::first-letter{text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:12px}.stat+.stat{border-left:1px solid var(--line)}.staticon{display:none}.statlabel{font-size:12px;color:var(--muted)}.stat strong{font-size:24px;font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:5px;background:var(--surface2);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:var(--v,0%);background:var(--accent);transition:width .5s}
+.planner{scroll-margin-top:12px;background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:6px;margin-top:16px}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-content:start;padding:8px;border-radius:14px;background:var(--bg)}.day.today{background:var(--accentSoft)}
+.dayhead{text-align:center}.dayname{font-size:12px;color:var(--muted);text-transform:capitalize}.daynum{font-size:22px;font-weight:700}
+.dayhead .bar{margin:4px 6px;background:var(--line)}.dayitems{display:grid;gap:6px;align-content:start;min-width:0}
+.event{display:grid;gap:2px;width:100%;text-align:left;padding:8px 10px 8px 12px;background:var(--surface);border:0;box-shadow:inset 4px 0 var(--c),var(--shadow);overflow-wrap:anywhere}
+.eventtime,.eventcat{font-size:12px;color:var(--muted);font-weight:500}.eventtitle{font-size:14px;line-height:1.3}.event.done{opacity:.82}.event.done .eventtitle{text-decoration:line-through}.event.done .eventtitle::before{content:'✓ ';color:var(--accent)}
+.addday{background:transparent;color:var(--muted);border:1px dashed var(--field);min-height:36px;padding:4px;font-weight:500}
+.enter .event{animation:in .25s both}@keyframes in{from{opacity:0;transform:translateY(5px)}}
+.empty{text-align:center;padding:20px 8px 6px;color:var(--muted)}.empty button{margin-top:10px}
+.skeleton{height:64px;border-radius:14px;background:var(--surface2);animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.4}}
+.feature-panel{margin-top:14px}.feature-heading{display:flex;gap:12px;margin-bottom:16px}.feature-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--accentSoft);color:var(--accent)}
+.alarm-controls,.alarm-actions,.chapter-actions,.pomodoro-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sound-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted);max-width:100%}.sound-picker input{max-width:250px;border:0;padding:0;background:none}
+.alarm-note,.learning-stats{margin:12px 0;color:var(--muted);font-size:13px}.learning-stats:empty{display:none}
+.alarm-banner{padding:16px;border-radius:14px;background:var(--accentSoft);border:2px solid var(--accent)}.alarm-banner h2{margin-bottom:10px}
+.learning-form,.pomodoro-settings,.row{display:grid;gap:12px}.learning-form{margin:12px 0}.row,.pomodoro-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+.learning-field,.pomodoro-field,.modal label{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:600;color:var(--muted)}.learning-field input,.pomodoro-field input,.modal input,.modal select,.modal textarea{color:var(--text);font-weight:400}
+#chapters{display:grid;gap:8px}#chapters>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--bg)}.chapter-info{min-width:0;overflow-wrap:anywhere}
+#chapters>.learning-empty,.learning-empty{justify-content:center;text-align:center;border:1px dashed var(--field);padding:20px}
+.pomodoro{margin-top:18px;padding:16px;border-radius:16px;background:var(--accentSoft)}.pomodoro-settings{margin:12px 0}.pomodoro-controls select{flex:1 1 180px;min-width:0}#clock{font-size:36px;font-variant-numeric:tabular-nums;min-width:110px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.backdrop{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr);place-items:end center;background:#17152a88;transition:opacity .18s,display .18s allow-discrete}
+.backdrop.hidden{opacity:0}@starting-style{.backdrop{opacity:0}}
+.modal{width:min(520px,100%);max-height:92dvh;overflow:auto;display:grid;gap:12px;padding:20px;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 20px 60px #0006;animation:in .22s}
+.modalhead{display:flex;justify-content:space-between;align-items:center}.modalactions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}#remove,#catDelete{margin-right:auto}.error{color:var(--danger);font-size:13px}.error:empty{display:none}
+.toast{position:fixed;z-index:10;left:50%;bottom:20px;transform:translate(-50%,10px);width:max-content;max-width:calc(100% - 24px);padding:11px 16px;border-radius:12px;background:var(--text);color:var(--bg);opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.bad{background:var(--danger)}
+@media(max-width:639px){.actions{width:100%}.actions .primary{flex:1}}
+@media(min-width:640px){.main{padding:24px}.planner{padding:22px}.backdrop{place-items:center;padding:16px}.modal{border-radius:20px}.learning-form{grid-template-columns:1fr 1fr 1fr auto;align-items:end}}
+@media(min-width:900px){.shell{display:flex;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;width:210px;flex:none;flex-direction:column;align-items:stretch;padding:24px 14px;overflow:auto}.brand{margin-bottom:24px;padding-left:6px}.catbox{display:block;margin-top:24px}.sidebottom{display:block;margin-top:auto;padding:12px;color:var(--muted);font-size:13px}.main{flex:1;padding:32px}}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(7,minmax(0,1fr))}.day{grid-template-columns:minmax(0,1fr);min-height:260px;grid-template-rows:auto 1fr}.eventtitle{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brandmark">W</span>WeekFlow</div>
+    <div class="side-label">ESPACE PERSONNEL</div>
+    <a class="nav" href="#week">Ma semaine</a><a class="nav" href="#alarmHeading">Alarmes</a><a class="nav" href="#learningHeading">Apprentissage</a>
+    <div class="catbox" style="margin-top:36px"><div class="side-label">CATÉGORIES</div><div class="catlist" id="categoryList"></div></div>
+    <div class="sidebottom">Un jour à la fois. ✨</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">TON ESPACE, TON RYTHME</div><h1 id="greet">Bonjour</h1><p class="muted" id="subtitle">Organise ta semaine sereinement.</p></div>
+      <div class="actions"><button class="iconbtn" id="themeBtn" type="button" title="Changer le thème" aria-label="Changer le thème clair ou sombre">◐</button><button class="secondary" id="catBtn">Catégories</button><button class="primary" id="addBtn">＋ Nouvelle activité</button></div>
+    </header>
+    <section class="stats">
+      <article class="stat"><span class="staticon">▦</span><div><div class="statlabel">Activités prévues</div><strong id="total">0</strong></div></article>
+      <article class="stat"><span class="staticon">✓</span><div><div class="statlabel">Terminées</div><strong id="done">0</strong><div class="bar" aria-hidden="true"><i id="doneBar"></i></div></div></article>
+      <article class="stat"><span class="staticon">◷</span><div><div class="statlabel">Temps planifié</div><strong id="hours">0 h</strong></div></article>
+    </section>
+    <section class="planner" id="week">
+      <div class="plannerhead"><div><div class="eyebrow">VUE HEBDOMADAIRE</div><h2 id="weekTitle">Cette semaine</h2></div><div class="weekcontrols"><button class="iconbtn" id="prev" type="button" aria-label="Semaine précédente" title="Semaine précédente">‹</button><button class="todaybtn" id="today">Aujourd'hui</button><button class="iconbtn" id="next" type="button" aria-label="Semaine suivante" title="Semaine suivante">›</button></div></div>
+      <div class="grid" id="weekGrid"></div><div class="empty" id="empty" style="display:none"><p>Ta semaine est libre. Commence par ce qui compte le plus.</p><button type="button" class="primary" onclick="openForm()">Planifier une activité</button></div>
+    </section>
+    <section class="planner feature-panel" aria-labelledby="alarmHeading">
+      <div class="feature-heading"><span class="feature-icon" aria-hidden="true">◷</span><div><h2 id="alarmHeading">Alarmes</h2><p class="muted">Ne manque plus tes prochains rendez-vous.</p></div></div>
+      <div class="alarm-controls"><button class="primary" id="enable">Activer les alarmes</button><button class="secondary" id="test">Tester</button><label class="sound-picker" for="tone">Sonnerie personnalisée <input type="file" id="tone" accept="audio/*" aria-label="Choisir une sonnerie audio de 5 Mo maximum"></label><button class="secondary" id="connect">Connexion</button></div>
+      <p class="alarm-note">Les alarmes sonnent tant que WeekFlow reste ouvert. Active les notifications pour être averti·e.</p>
+      <div id="alarm" class="alarm-banner hidden" role="alertdialog" aria-modal="false" aria-labelledby="alarmText"><h2 id="alarmText"></h2><div class="alarm-actions"><button class="secondary" data-snooze="5">Reporter 5 min</button><button class="secondary" data-snooze="10">Reporter 10 min</button><button class="primary" data-snooze="0">Arrêter</button></div></div>
+    </section>
+    <section class="planner feature-panel" aria-labelledby="learningHeading">
+      <div class="feature-heading"><span class="feature-icon" aria-hidden="true">✦</span><div><h2 id="learningHeading">Apprentissage</h2><p class="muted">Suis tes chapitres et garde le rythme de tes révisions.</p></div></div>
+      <p class="muted learning-stats" id="learnStats"></p>
+      <form id="chapterForm" class="learning-form">
+        <label class="learning-field" for="subject">Matière<input id="subject" list="subjects" placeholder="Ex. Mathématiques" required><datalist id="subjects"></datalist></label>
+        <label class="learning-field" for="chapter">Chapitre<input id="chapter" placeholder="Ex. Les fonctions" required></label>
+        <label class="learning-field" for="learned">Date d’apprentissage<input id="learned" type="date" required></label>
+        <button class="primary">Ajouter le chapitre</button>
+      </form>
+      <div id="chapters"></div>
+      <section class="pomodoro" aria-labelledby="pomodoroHeading">
+        <div class="pomodoro-heading"><h2 id="pomodoroHeading">Pomodoro</h2><p class="muted">Travaille par sessions concentrées, puis fais une pause.</p></div>
+        <div class="pomodoro-settings">
+          <label class="pomodoro-field" for="work">Travail (minutes)<input id="work" type="number" min="1" max="120" value="25"></label>
+          <label class="pomodoro-field" for="pause">Pause (minutes)<input id="pause" type="number" min="1" max="60" value="5"></label>
+        </div>
+        <div class="pomodoro-controls"><select class="pomodoro-chapter" id="pomoChapter" aria-label="Chapitre travaillé"></select><strong id="clock" aria-live="off">25:00</strong><button class="primary" id="pomo">Démarrer</button></div>
+      </section>
+    </section>
+<footer>WeekFlow · Tes journées, mieux organisées.</footer>
+  </main>
+</div>
+<div class="backdrop hidden" id="backdrop">
+  <form class="modal" id="form">
+    <div class="modalhead"><div><div class="eyebrow">PLANIFICATION</div><h2 id="formTitle">Nouvelle activité</h2></div><button type="button" class="iconbtn" id="close" aria-label="Fermer">×</button></div>
+    <input type="hidden" id="id">
+    <label>Titre de l'activité<input id="title" maxlength="90" required placeholder="Ex. Révision réseaux informatiques"></label>
+    <div class="row"><label>Date<input id="date" type="date" required></label><label>Catégorie<select id="category"></select></label></div>
+    <div class="row"><label>Début<input id="start" type="time" required value="09:00"></label><label>Fin<input id="end" type="time" required value="10:00"></label></div>
+    <label>Rappel<select id="reminder"><option value="0">Aucun rappel</option><option value="5">5 minutes avant</option><option value="10">10 minutes avant</option><option value="15">15 minutes avant</option><option value="30">30 minutes avant</option></select></label>
+    <label>Statut<select id="status"><option value="planned">Prévue</option><option value="done">Terminée</option><option value="skipped">Non faite</option></select></label>
+    <label>Notes (facultatif)<textarea id="description" rows="3" placeholder="Détails, objectifs..."></textarea></label>
+    <div class="modalactions"><button type="button" class="secondary hidden" id="remove">Supprimer</button><button type="button" class="secondary" id="cancel">Annuler</button><button class="primary" id="save">Enregistrer</button></div><p class="error" id="error"></p>
+  </form>
+</div>
+<div class="backdrop hidden" id="catBackdrop">
+  <form class="modal" id="catForm">
+    <div class="modalhead"><h2>Catégories</h2><button type="button" class="iconbtn" id="catClose" aria-label="Fermer">×</button></div>
+    <label>Catégorie<select id="catId"></select></label>
+    <label>Nom<input id="catName" maxlength="30" required></label>
+    <label>Couleur<input id="catColor" type="color" value="#7867e8"></label>
+    <div class="modalactions"><button type="button" class="secondary" id="catDelete">Supprimer</button><button class="primary">Enregistrer</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="api.js"></script>
+<script>
+const S={start:monday(new Date()),activities:[],categories:[],dark:false};
+const el=id=>document.getElementById(id);
+function monday(d){let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function addDays(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let toastTimer;function notify(msg,bad){const t=el('toast');t.textContent=msg;t.classList.toggle('bad',!!bad);t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),bad?5000:2500)}
+function load(){el('weekGrid').innerHTML='<div class="skeleton" role="status" aria-label="Chargement"></div>'.repeat(7);el('empty').style.display='none';google.script.run.withSuccessHandler(data=>{S.activities=data.activities||[];S.categories=data.categories||[];render()}).withFailureHandler(e=>{el('weekGrid').innerHTML='<button type="button" class="secondary" onclick="load()">Réessayer le chargement</button>';notify(e.message||String(e),true)}).getWeekData(iso(S.start))}
+let shown='';
+function mins(a){const m=t=>+t.slice(0,2)*60+ +t.slice(3,5);return m(a.endTime)-m(a.startTime)}
+function render(){
+ const last=addDays(S.start,6);el('weekTitle').textContent=S.start.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' – '+last.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+ el('subtitle').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ el('categoryList').innerHTML=S.categories.map(c=>`<div class="catline"><i class="dot" style="background:${safe(c.color)}"></i>${safe(c.name)}</div>`).join('');
+ el('category').innerHTML=S.categories.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join('');
+ let markup='',minsTotal=0,doneCount=0,weekCount=0;
+ for(let i=0;i<7;i++){let d=addDays(S.start,i),key=iso(d),items=S.activities.filter(a=>String(a.date).slice(0,10)===key);
+ markup+=`<div class="day ${key===iso(new Date())?'today':''}"><div class="dayhead"><div class="dayname">${d.toLocaleDateString('fr-FR',{weekday:'short'})}</div><div class="daynum">${d.getDate()}</div><div class="bar" aria-hidden="true"><i style="--v:${Math.min(100,items.reduce((s,a)=>s+mins(a),0)/4.8)}%"></i></div></div><div class="dayitems">`;
+ weekCount+=items.length;items.forEach(a=>{let cat=S.categories.find(c=>c.id===a.category),color=cat?.color||'#7867e8';let duration=mins(a);minsTotal+=duration;if(a.status==='done')doneCount++;
+ markup+=`<button type="button" class="event ${a.status==='done'?'done':''}" style="--c:${safe(color)}" data-id="${safe(a.id)}" aria-label="Modifier ${safe(a.title)}, de ${safe(a.startTime)} à ${safe(a.endTime)}"><span class="eventtime">${safe(a.startTime)} – ${safe(a.endTime)}</span><span class="eventtitle">${safe(a.title)}</span><span class="eventcat">${safe(cat?.name||'Autre')}</span></button>`});
+ markup+=`<button type="button" class="addday" data-date="${key}" aria-label="Ajouter une activité le ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}">＋ Ajouter</button></div></div>`}
+ el('weekGrid').innerHTML=markup;el('weekGrid').querySelectorAll('.event').forEach(x=>x.addEventListener('click',()=>manage(x.dataset.id)));
+ el('weekGrid').querySelectorAll('.addday').forEach(x=>x.addEventListener('click',()=>{openForm();el('date').value=x.dataset.date}));
+ if(shown!==iso(S.start)){shown=iso(S.start);el('weekGrid').classList.remove('enter');void el('weekGrid').offsetWidth;el('weekGrid').classList.add('enter')}else el('weekGrid').classList.remove('enter');
+ const h=new Date().getHours();el('greet').textContent=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';el('doneBar').style.setProperty('--v',(weekCount?doneCount/weekCount*100:0)+'%');
+ el('empty').style.display=weekCount?'none':'block';el('total').textContent=S.activities.length;el('done').textContent=doneCount;el('hours').textContent=(minsTotal/60).toFixed(1).replace('.',',')+' h';
+}
+function openForm(a){el('form').reset();el('error').textContent='';el('id').value=a?.id||'';el('formTitle').textContent=a?'Modifier l’activité':'Nouvelle activité';el('title').value=a?.title||'';el('date').value=a?.date||iso(new Date());el('start').value=a?.startTime||'09:00';el('end').value=a?.endTime||'10:00';el('category').value=a?.category||S.categories[0]?.id||'';el('reminder').value=String(a?.reminderMinutes||0);el('description').value=a?.description||'';el('status').value=a?.status||'planned';el('remove').classList.toggle('hidden',!a);el('backdrop').classList.remove('hidden');setTimeout(()=>el('title').focus(),50)}
+function closeForm(){el('backdrop').classList.add('hidden')}
+function manage(id){const a=S.activities.find(x=>String(x.id)===String(id));if(a)openForm(a)}
+function call(fn,arg,msg,done){const buttons=document.querySelectorAll('.modal button');const busy=v=>buttons.forEach(b=>b.disabled=v);busy(true);google.script.run.withSuccessHandler(()=>{busy(false);done();notify(msg);load()}).withFailureHandler(e=>{busy(false);notify(e.message||String(e),true)})[fn](arg)}
+el('remove').addEventListener('click',()=>{if(confirm('Supprimer cette activité ?'))call('deleteActivity',el('id').value,'Activité supprimée',closeForm)});
+function pickCat(){const c=S.categories.find(c=>c.id===el('catId').value);el('catName').value=c?.name||'';el('catColor').value=c?.color||'#7867e8';el('catDelete').classList.toggle('hidden',!c)}
+const closeCat=()=>el('catBackdrop').classList.add('hidden');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('backdrop').classList.contains('hidden'))closeForm();if(!el('catBackdrop').classList.contains('hidden'))closeCat()}});
+el('catBtn').addEventListener('click',()=>{el('catId').innerHTML='<option value="">＋ Nouvelle catégorie</option>'+S.categories.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join('');pickCat();el('catBackdrop').classList.remove('hidden')});
+el('catId').addEventListener('change',pickCat);el('catClose').addEventListener('click',closeCat);
+el('catForm').addEventListener('submit',e=>{e.preventDefault();call('saveCategory',{id:el('catId').value,name:el('catName').value,color:el('catColor').value},'Catégorie enregistrée',closeCat)});
+el('catDelete').addEventListener('click',()=>{if(confirm('Supprimer cette catégorie ?'))call('deleteCategory',el('catId').value,'Catégorie supprimée',closeCat)});
+el('form').addEventListener('submit',e=>{e.preventDefault();el('save').disabled=true;el('error').textContent='';let data={id:el('id').value,title:el('title').value,date:el('date').value,startTime:el('start').value,endTime:el('end').value,category:el('category').value,reminderMinutes:+el('reminder').value,description:el('description').value,status:el('status').value};google.script.run.withSuccessHandler(()=>{el('save').disabled=false;closeForm();notify(data.status==='done'?'Bien joué, activité terminée ✓':'Activité enregistrée');load()}).withFailureHandler(err=>{el('save').disabled=false;el('error').textContent=err.message||String(err)}).saveActivity(data)});
+el('addBtn').addEventListener('click',()=>openForm());el('close').addEventListener('click',closeForm);el('cancel').addEventListener('click',closeForm);el('backdrop').addEventListener('click',e=>{if(e.target===el('backdrop'))closeForm()});
+el('prev').addEventListener('click',()=>{S.start=addDays(S.start,-7);load()});el('next').addEventListener('click',()=>{S.start=addDays(S.start,7);load()});el('today').addEventListener('click',()=>{S.start=monday(new Date());load()});
+const theme=d=>{S.dark=d;document.body.classList.toggle('dark',d);document.querySelector('meta[name=theme-color]').content=d?'#171625':'#f7f7fb'};
+el('themeBtn').addEventListener('click',()=>{theme(!S.dark);try{localStorage.setItem('wf-dark',S.dark?'1':'0')}catch(e){}});
+let saved=null;try{saved=localStorage.getItem('wf-dark')}catch(e){}
+theme(saved===null?matchMedia('(prefers-color-scheme: dark)').matches:saved==='1');
+let opener;document.addEventListener('focusin',e=>{if(!e.target.closest('.backdrop'))opener=e.target});
+document.querySelectorAll('.backdrop').forEach(m=>{m.querySelector('form').setAttribute('role','dialog');m.querySelector('form').setAttribute('aria-modal','true');
+m.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...m.querySelectorAll('button,input:not([type=hidden]),select,textarea')].filter(x=>!x.disabled&&x.offsetParent),z=f[f.length-1];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();f[0].focus()}});
+new MutationObserver(()=>{if(m.classList.contains('hidden')&&opener?.isConnected)opener.focus()}).observe(m,{attributeFilter:['class']})});
+load();
+</script>
+<script src="app.js"></script>
+</body>
+</html>
